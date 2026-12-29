@@ -1,4 +1,4 @@
-version: '3.8'
+
 
 services:
   api:
@@ -6,31 +6,31 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: ${DATABASE_URL}
+      - PORT=3000
+      - DATABASE_URL=postgresql://pedidos:pedidos@db:5432/pedidos
     depends_on:
       db:
         condition: service_healthy
+
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/salud"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/salud"]
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
 
   db:
-    image: mysql:8.0
+    image: postgres:15-alpine
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: api_pedidos
-      MYSQL_USER: usuario
-      MYSQL_PASSWORD: contraseña
+      - POSTGRES_USER=pedidos
+      - POSTGRES_PASSWORD=pedidos
+      - POSTGRES_DB=pedidos
     volumes:
-      - db_data:/var/lib/mysql
+      - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "usuario", "-pcontraseña"]
+      test: ["CMD-SHELL", "pg_isready -U pedidos"]
       interval: 10s
       timeout: 5s
       retries: 5
 
 volumes:
-  db_data:
-  
+  postgres-data:
