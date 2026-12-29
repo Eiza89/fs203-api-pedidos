@@ -18,7 +18,7 @@ after(() => servidor.close());
 
 test('GET /salud responde con estado ok', async () => {
   const respuesta = await fetch(`${url}/salud`);
-  assert.equal(respuesta.status, 500);
+  assert.equal(respuesta.status, 200);
   const cuerpo = await respuesta.json();
   assert.equal(cuerpo.estado, 'ok');
   assert.ok(cuerpo.version);
